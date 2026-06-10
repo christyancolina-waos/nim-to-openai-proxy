@@ -7,9 +7,10 @@
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^5.2.1",
+    "@vercel/speed-insights": "^2.0.0",
+    "axios": "^1.17.0",
     "cors": "^2.8.6",
-    "axios": "^1.17.0"
+    "express": "^5.2.1"
   },
   "engines": {
     "node": "24.x"
