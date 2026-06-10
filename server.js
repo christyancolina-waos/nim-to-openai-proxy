@@ -265,6 +265,166 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', version: '2.0.0' });
 });
 
+// HTML health dashboard with Speed Insights
+app.get('/dashboard', (req, res) => {
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIM Proxy Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .dashboard {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 32px;
+    }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .info-grid {
+      display: grid;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .info-item {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+    .info-label {
+      font-size: 12px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+    .info-value {
+      font-size: 18px;
+      color: #111827;
+      font-weight: 600;
+    }
+    .models-list {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .model-item {
+      padding: 8px;
+      background: white;
+      margin: 5px 0;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #4b5563;
+      font-family: 'Monaco', 'Courier New', monospace;
+    }
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .endpoint {
+      background: #1f2937;
+      color: #10b981;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      margin-top: 5px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <h1>🚀 NIM Proxy Dashboard</h1>
+    
+    <div class="status">
+      <div class="status-dot"></div>
+      <span style="font-size: 18px; color: #10b981; font-weight: 600;">System Online</span>
+    </div>
+    
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-label">Status</div>
+        <div class="info-value">✓ Healthy</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Version</div>
+        <div class="info-value">2.0.0</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Available Models</div>
+        <div class="info-value">${Object.keys(MODEL_MAPPING).length} models</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">API Endpoint</div>
+        <div class="endpoint">/v1/chat/completions</div>
+      </div>
+    </div>
+    
+    <h3 style="margin-bottom: 15px; color: #333;">Available Models</h3>
+    <div class="models-list">
+      ${Object.keys(MODEL_MAPPING).map(model => 
+        `<div class="model-item">${model}</div>`
+      ).join('')}
+    </div>
+    
+    <div class="footer">
+      OpenAI → NIM Proxy | Powered by NVIDIA NIM
+    </div>
+  </div>
+  
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>
+  `;
+  
+  res.setHeader('Content-Type', 'text/html');
+  res.send(html);
+});
+
 app.get('/v1/models', (req, res) => {
   res.json({
     object: 'list',
